@@ -55,3 +55,13 @@ You can interactively enter sentences directly into your terminal.
 1. **Pre-trained Model**: Both the UI and the script use `distiluse-base-multilingual-cased-v1`, a multilingual Sentence-BERT model that supports Sinhala.
 2. **Embeddings**: It converts each sentence into a numerical vector (embedding).
 3. **Similarity**: It calculates the **cosine similarity** between the two sentences. A score closer to 1.0 means the sentences are highly similar.
+
+### Summary
+
+cd "Similar News/similar-news-identifier"
+venv\Scripts\activate
+python app2.py                    # Web UI, port 8503, uses sinhala_sbert_trained
+python flask_similarity_api.py    # JSON API (/similar, /compare, /health), port 5002
+python app.py                     # Web UI using distiluse-base-multilingual-cased-v1, port 8502
+python identify_similar_news.py   # interactive CLI
+python batch_similarity.py        # batch CSV scoring
