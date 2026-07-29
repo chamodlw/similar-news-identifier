@@ -3,6 +3,8 @@ from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 import threading
 
+from word_similarity import apply_word_boost
+
 app = Flask(__name__)
 
 # Initialize model lazily to save startup time
@@ -31,7 +33,7 @@ def index():
             m = get_model()
             embeddings = m.encode([s1, s2])
             similarity_matrix = cosine_similarity(embeddings)
-            score = float(similarity_matrix[0][1])
+            score = apply_word_boost(float(similarity_matrix[0][1]), s1, s2)
             
             if score >= 0.9:
                 analysis = "These sentences belong to the same news event."

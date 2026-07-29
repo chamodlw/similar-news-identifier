@@ -2,6 +2,8 @@ from flask import Flask, render_template, request
 from sentence_transformers import SentenceTransformer, util
 import threading
 
+from word_similarity import apply_word_boost
+
 app = Flask(__name__)
 
 # Initialize model lazily to save startup time
@@ -35,8 +37,10 @@ def index():
             e1 = m.encode(s1)
             e2 = m.encode(s2)
             
-            # Calculate cosine similarity using util from sentence_transformers
-            score = float(util.cos_sim(e1, e2).item())
+            # Calculate cosine similarity using util from sentence_transformers,
+            # boosted with word-level (rare-word/entity) overlap
+            raw_score = float(util.cos_sim(e1, e2).item())
+            score = apply_word_boost(raw_score, s1, s2)
             
             # Prediction logic matching your similarity.py script
             if score >= 0.8:

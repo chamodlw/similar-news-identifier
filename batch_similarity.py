@@ -1,6 +1,8 @@
 import csv
 from sentence_transformers import SentenceTransformer, util
 
+from word_similarity import apply_word_boost
+
 def main():
     csv_file = "sinhala_test_dataset.csv"
     print(f"Loading pre-trained model 'sinhala_sbert_trained'...")
@@ -40,10 +42,11 @@ def main():
                 s1 = row[s1_idx]
                 s2 = row[s2_idx]
 
-                # Calculate similarity
+                # Calculate similarity, boosted with word-level overlap
                 e1 = model.encode(s1)
                 e2 = model.encode(s2)
-                score = round(util.cos_sim(e1, e2).item(), 4)
+                raw_score = util.cos_sim(e1, e2).item()
+                score = round(apply_word_boost(raw_score, s1, s2), 4)
 
                 # Predict logic (same thresholds as the interactive version)
                 if score >= 0.75:

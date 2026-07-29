@@ -5,6 +5,8 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
+from word_similarity import apply_word_boost
+
 def calculate_two_sentence_similarity():
     print("Please enter the first Sinhala sentence:")
     sentence1 = input("> ")
@@ -35,7 +37,8 @@ def calculate_two_sentence_similarity():
     similarity_matrix = cosine_similarity(embeddings)
     
     # Since there are only 2 sentences, the similarity score is at [0][1]
-    score = similarity_matrix[0][1]
+    # Boost with word-level (rare-word/entity) overlap, capped at 1.0
+    score = apply_word_boost(similarity_matrix[0][1], sentence1, sentence2)
 
     print("\n" + "="*50)
     print(f"Similarity Score: {score:.4f}")

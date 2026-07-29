@@ -5,6 +5,8 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from sentence_transformers import SentenceTransformer, util
 
+from word_similarity import apply_word_boost
+
 app = Flask(__name__)
 CORS(app)
 
@@ -78,6 +80,15 @@ def find_similar():
         texts = [a.get('title', '') + ' ' + a.get('content', '') for a in cat_articles]
         embeddings = m.encode(texts, convert_to_tensor=True)
         cos_scores = util.cos_sim(embeddings, embeddings).cpu().numpy()
+
+        # Boost each pair's SBERT score with word-level (rare-word/entity)
+        # overlap, capped so the combined score never exceeds 1.0.
+        n = len(cat_articles)
+        for i in range(n):
+            for j in range(i + 1, n):
+                boosted = apply_word_boost(float(cos_scores[i][j]), texts[i], texts[j])
+                cos_scores[i][j] = boosted
+                cos_scores[j][i] = boosted
 
         uf = _UnionFind(len(cat_articles))
         for i in range(len(cat_articles)):
@@ -162,7 +173,8 @@ def compare_one():
 
     results = []
     for i, article in enumerate(articles):
-        results.append({**article, 'similarity_score': round(float(cos_scores[i]), 3)})
+        boosted = apply_word_boost(float(cos_scores[i]), ref_text, article_texts[i])
+        results.append({**article, 'similarity_score': round(boosted, 3)})
 
     results.sort(key=lambda x: x['similarity_score'], reverse=True)
 
